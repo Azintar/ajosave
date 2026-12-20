@@ -184,4 +184,13 @@ describe("grantReferralReward claim-time fraud checks", () => {
     expect(sqlCalls().some((sql) => sql.includes("rewarded = TRUE"))).toBe(true);
     expect(fraudLogReason()).toBeUndefined();
   });
+  it("treats null referee identifiers as non-matches when referrer identifiers exist", async () => {
+    setup({
+      referee: user("u-referee", { phone: null, email: null, device_fingerprint: null }),
+    });
+    await grantReferralReward("u-referee");
+    expect(sqlCalls().some((sql) => sql.includes("rewarded = TRUE"))).toBe(true);
+    expect(fraudLogReason()).toBeUndefined();
+  });
+
 });
